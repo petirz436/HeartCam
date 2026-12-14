@@ -64,24 +64,44 @@ proyek_comvis/
 
 ---
 
-## Cara Menjalankan Demo (Step 1–5)
+## Cara Menjalankan Demo (Webcam Laptop & Video Lain)
 
 ```bash
 source .venv/bin/activate
-# Mode webcam (default kamera 0, menampilkan Green + CHROM + POS sekaligus)
+
+# 1. Webcam laptop (kamera default index 0) — 3 metode sekaligus + Live Waveform HUD
 python -m src.main_demo --source 0 --method all
 
-# Pilih satu metode spesifik (green / chrom / pos)
+# 2. Webcam laptop dengan 1 metode spesifik (green / chrom / pos)
 python -m src.main_demo --source 0 --method pos
 
-# Mode file video
+# 3. Webcam eksternal (jika kamera bawaan = 0, kamera USB biasanya = 1 atau 2)
+python -m src.main_demo --source 1 --method all
+
+# 4. Webcam laptop dengan batas waktu otomatis (contoh 20 detik, lalu simpan grafik)
+python -m src.main_demo --source 0 --method all --duration 20
+
+# 5. File video lain (.mp4 / .avi / .mkv) dengan preview window
 python -m src.main_demo --source path/to/video.mp4 --method all
+
+# 6. File video lain tanpa menampilkan window (headless, langsung simpan grafik ke outputs/)
+python -m src.main_demo --source path/to/video.mp4 --method all --no-display
 ```
 
 Kontrol keyboard saat window berjalan:
 - `1` = Green, `2` = CHROM, `3` = POS, `4` = All (3 metode sekaligus)
 - `s` = simpan snapshot ROI & grafik analisis ke `outputs/`
 - `q` = keluar (otomatis menyimpan hasil terakhir)
+
+### Evaluasi Video Uji Mandiri + Pulse Oximeter (`data/custom/`)
+Taruh file video (`.mp4`/`.avi`) dan isi `data/custom/labels.csv` (`video,bpm_oximeter,scenario`), lalu jalankan:
+```bash
+# Dengan preview window deteksi wajah & ROI:
+python -m src.evaluate --mode custom --data-dir data/custom --labels data/custom/labels.csv --show
+
+# Tanpa menampilkan window (headless):
+python -m src.evaluate --mode custom --data-dir data/custom --labels data/custom/labels.csv
+```
 
 ## Cara Menjalankan Evaluasi & Preview UBFC-rPPG (Step 6)
 

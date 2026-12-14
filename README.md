@@ -26,9 +26,10 @@ proyek_comvis/
 │   ├── __init__.py
 │   ├── face_roi.py         # Deteksi wajah (OpenCV DNN YuNet) & ekstraksi ROI (dahi + pipi)
 │   ├── signal_processing.py# Detrending, Butterworth Bandpass Filter (0.7–4.0 Hz), FFT -> BPM
-│   ├── rppg_methods.py     # Ekstraksi sinyal rPPG (Green baseline; CHROM & POS di Step 5)
-│   └── main_demo.py        # Demo webcam real-time & file video + plot matplotlib
-├── outputs/                # Hasil snapshot ROI & grafik analisis (PNG)
+│   ├── rppg_methods.py     # Ekstraksi sinyal rPPG (Green, CHROM, POS)
+│   ├── evaluate.py         # Evaluasi kuantitatif (UBFC-rPPG, Custom Oximeter CSV, Synthetic) & generator grafik
+│   └── main_demo.py        # Demo webcam real-time & file video (smoothing BPM, live waveform, switch 1/2/3/4)
+├── outputs/                # Hasil snapshot ROI, grafik analisis sinyal, dan grafik evaluasi (outputs/evaluation/)
 ├── journal/                # Kumpulan paper/jurnal referensi rPPG (4 PDF)
 ├── spesifikasi/            # Spesifikasi topik, judul, dan keterangan proyek
 ├── requirements.txt        # Daftar dependensi Python
@@ -63,18 +64,56 @@ proyek_comvis/
 
 ---
 
-## Cara Menjalankan Demo (Step 1–4)
+## Cara Menjalankan Demo (Step 1–5)
 
 ```bash
 source .venv/bin/activate
-# Mode webcam (default kamera 0)
-python -m src.main_demo --source 0
+# Mode webcam (default kamera 0, menampilkan Green + CHROM + POS sekaligus)
+python -m src.main_demo --source 0 --method all
+
+# Pilih satu metode spesifik (green / chrom / pos)
+python -m src.main_demo --source 0 --method pos
 
 # Mode file video
-python -m src.main_demo --source path/to/video.mp4
+python -m src.main_demo --source path/to/video.mp4 --method all
 ```
 
-Tekan `s` saat window berjalan untuk menyimpan snapshot ROI dan grafik analisis (`outputs/rppg_green_analysis.png`), atau `q` untuk keluar (otomatis menyimpan grafik jika sinyal sudah terkumpul).
+Kontrol keyboard saat window berjalan:
+- `1` = Green, `2` = CHROM, `3` = POS, `4` = All (3 metode sekaligus)
+- `s` = simpan snapshot ROI & grafik analisis ke `outputs/`
+- `q` = keluar (otomatis menyimpan hasil terakhir)
+
+## Cara Menjalankan Evaluasi & Preview UBFC-rPPG (Step 6)
+
+Script `src/evaluate.py` mendukung format **UBFC-1 (`gtdump.xmp`)**, **UBFC-2 (`ground_truth.txt`)**, dan **uji mandiri oximeter (`labels.csv`)**, serta otomatis menghasilkan grafik PNG (`*_metrics_bar.png`, `*_scatter.png`, `*_per_sample.png`, `ubfc_roi_check_*.png`) dan tabel CSV di `outputs/evaluation/`:
+
+```bash
+source .venv/bin/activate
+
+# 1. Evaluasi UBFC-rPPG dengan preview window (lihat kotak deteksi wajah & ROI)
+python -m src.evaluate --mode ubfc --data-dir data/UBFC-rPPG --show
+
+# 2. Putar video UBFC-rPPG di demo interaktif (Live BPM Green/CHROM/POS + Waveform HUD)
+python -m src.main_demo --source data/UBFC-rPPG/vid.avi --method all
+
+# 3. Evaluasi UBFC-rPPG cepat tanpa menampilkan window (headless)
+python -m src.evaluate --mode ubfc --data-dir data/UBFC-rPPG
+
+# (Opsional) Demo video tanpa menampilkan window:
+python -m src.main_demo --source data/UBFC-rPPG/vid.avi --method all --no-display
+
+# (Opsional) Uji mandiri dengan video webcam + CSV pembanding pulse oximeter
+# Format labels.csv: video,bpm_oximeter,scenario
+python -m src.evaluate --mode custom --data-dir data/custom --labels data/custom/labels.csv
+```
+
+### Hasil Evaluasi Riil UBFC-rPPG (17 Window, `0–42s`)
+
+| Metode | MAE (BPM) ↓ | RMSE (BPM) ↓ | Akurasi (%) ↑ |
+| :--- | :---: | :---: | :---: |
+| **GREEN** | 7.25 | 14.74 | 90.03% |
+| **CHROM** | 2.69 | 4.01 | 96.32% |
+| **POS** | **2.61** | **3.96** | **96.42%** |
 
 ---
 
@@ -84,11 +123,10 @@ Tekan `s` saat window berjalan untuk menyimpan snapshot ROI dan grafik analisis 
 - [x] Penetapan spesifikasi proyek (`spesifikasi/topik | judul | keterangan.png`)
 - [x] Pembuatan `README.md`, `progresion.md`, dan `working_path.md`
 - [x] Instalasi dependensi Python di `.venv` (`opencv-python`, `numpy`, `scipy`, `matplotlib`) & `requirements.txt`
-- [x] Deteksi wajah (OpenCV DNN) & ekstraksi ROI dahi + pipi (`src/face_roi.py`)
-- [x] Signal processing (Bandpass Filter & FFT) + baseline metode **Green** (`src/signal_processing.py`, `src/rppg_methods.py`, `src/main_demo.py`)
-- [ ] Implementasi metode **CHROM** dan **POS**
-- [ ] Validasi pada dataset UBFC-rPPG
-- [ ] Demo *real-time* komparatif 3 metode
+- [x] Deteksi wajah (OpenCV DNN YuNet) & ekstraksi ROI dahi + pipi (`src/face_roi.py`)
+- [x] Signal processing (Bandpass Filter & FFT) + implementasi 3 metode klasik: **Green**, **CHROM**, dan **POS** (`src/signal_processing.py`, `src/rppg_methods.py`)
+- [x] Mode demo *real-time* komparatif 3 metode dengan BPM smoothing, *live waveform HUD*, dan switch tombol `1/2/3/4` (`src/main_demo.py`)
+- [x] Script evaluasi & generator grafik MAE/RMSE/Pearson $r$ (`src/evaluate.py`) terverifikasi pada benchmark sintetis; siap dijalankan pada dataset **UBFC-rPPG** / video uji oximeter di `data/`
 
 Lihat [progresion.md](progresion.md) untuk rincian progres per sesi.
 

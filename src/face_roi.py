@@ -29,11 +29,14 @@ class FaceROIDetector:
             nms_threshold=0.3,
             top_k=5000,
         )
+        self._input_size: Optional[Tuple[int, int]] = (320, 320)
 
     def detect_face(self, frame: np.ndarray) -> Optional[Box]:
         """Return (x, y, w, h) of the highest-confidence face, or None."""
         h, w = frame.shape[:2]
-        self.detector.setInputSize((w, h))
+        if self._input_size != (w, h):
+            self.detector.setInputSize((w, h))
+            self._input_size = (w, h)
         _, faces = self.detector.detect(frame)
         if faces is None or len(faces) == 0:
             return None

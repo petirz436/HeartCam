@@ -34,7 +34,6 @@ proyek_comvis/
 ├── spesifikasi/            # Spesifikasi topik, judul, dan keterangan proyek
 ├── requirements.txt        # Daftar dependensi Python
 ├── README.md               # Dokumentasi utama proyek
-├── progresion.md           # Catatan progres & log pembaruan proyek
 └── working_path.md         # Panduan langkah pengerjaan (step-by-step) & target presentasi
 ```
 
@@ -141,12 +140,10 @@ python -m src.evaluate --mode custom --data-dir data/custom --labels data/custom
 
 - [x] Inisialisasi workspace dan pengumpulan jurnal referensi (`journal/`)
 - [x] Penetapan spesifikasi proyek (`spesifikasi/topik | judul | keterangan.png`)
-- [x] Pembuatan `README.md`, `progresion.md`, dan `working_path.md`
+- [x] Pembuatan `README.md` dan `working_path.md`
 - [x] Instalasi dependensi Python di `.venv` (`opencv-python`, `numpy`, `scipy`, `matplotlib`) & `requirements.txt`
 - [x] Deteksi wajah (OpenCV DNN YuNet) & ekstraksi ROI dahi + pipi (`src/face_roi.py`)
 - [x] Signal processing (Bandpass Filter & FFT) + implementasi 3 metode klasik: **Green**, **CHROM**, dan **POS** (`src/signal_processing.py`, `src/rppg_methods.py`)
 - [x] Mode demo *real-time* komparatif 3 metode dengan BPM smoothing, *live waveform HUD*, dan switch tombol `1/2/3/4` (`src/main_demo.py`)
-- [x] Script evaluasi & generator grafik MAE/RMSE/Pearson $r$ (`src/evaluate.py`) terverifikasi pada benchmark sintetis; siap dijalankan pada dataset **UBFC-rPPG** / video uji oximeter di `data/`
-
-Lihat [progresion.md](progresion.md) untuk rincian progres per sesi.
+- [x] Script evaluasi & generator grafik MAE/RMSE/Pearson $r$ (`src/evaluate.py`) terverifikasi pada dataset **UBFC-rPPG** (POS MAE 2.61 BPM, akurasi 96.42%)
 

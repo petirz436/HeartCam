@@ -212,7 +212,7 @@ python -m src.evaluate --mode custom --data-dir data/custom --labels data/custom
 
 ## Tim Penyusun
 **Teknik Robotika dan Kecerdasan Buatan — Fakultas Teknologi Maju dan Multidisiplin, Universitas Airlangga**
-- M. Fathir Rabbany
-- Rayyan Rabbani Basith
-- Ahmad Naufal Arif
-- Dana Maulana Pratama
+- M. Fathir Rabbany     163241035
+- Rayyan Rabbani Basith 163241073
+- Ahmad Naufal Arif     163241060
+- Dana Maulana Pratama  163241069
